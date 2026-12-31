@@ -5,12 +5,23 @@
 const VERSION = "0.1.0";
 
 const MODEL_FIX_Y = {
-  "iPhone10,3": 20.5, "iPhone10,6": 20.5, "iPhone11,2": 20.5,
-  "iPhone12,3": 20.5, "iPhone11,6": 22.5, "iPhone12,5": 22.5,
-  "iPhone11,8": 22.5, "iPhone12,1": 22.5,
-  "iPhone13,2": 22.5, "iPhone13,3": 22.5, "iPhone13,1": 22.5,
-  "iPhone13,4": 22.5, "iPhone14,5": 24, "iPhone14,2": 24,
-  "iPhone14,7": 24, "iPhone14,4": 22.5, "iPhone14,3": 26
+  "iPhone10,3": 20.5,
+  "iPhone10,6": 20.5,
+  "iPhone11,2": 20.5,
+  "iPhone12,3": 20.5,
+  "iPhone11,6": 22.5,
+  "iPhone12,5": 22.5,
+  "iPhone11,8": 22.5,
+  "iPhone12,1": 22.5,
+  "iPhone13,2": 21.5,
+  "iPhone13,3": 21.5,
+  "iPhone13,1": 19.5,
+  "iPhone13,4": 22.3,
+  "iPhone14,5": 24,
+  "iPhone14,2": 24,
+  "iPhone14,7": 24,
+  "iPhone14,4": 22.5,
+  "iPhone14,3": 26
 };
 
 let on = true;
@@ -22,9 +33,6 @@ const number = (key, fallback) => {
   const value = Number(pref(key));
   return Number.isFinite(value) ? value : fallback;
 };
-
-const has = (obj, selector) =>
-  !!obj && obj.call("respondsToSelector:", selector);
 
 const model = () =>
   (typeof device !== "undefined" && device
@@ -54,48 +62,63 @@ function refresh() {
   };
 }
 
+// Only modify the first aperture window returned by JinsB.
+function isTargetIsland(self) {
+  const windows = views("SBSystemApertureWindow");
+
+  if (!windows || windows.length === 0) return false;
+
+  return !!self.call("isEqual:", windows[0]);
+}
+
 function setIslandFrame(view) {
-  const s = settings.scaleOn ? settings.scale : 1;
+  const scale = settings.scaleOn ? settings.scale : 1;
 
   if (settings.scaleOn) {
-    view.call("setTransform:", [s, 0, 0, s, 0, 0]);
+    view.call("setTransform:", [scale, 0, 0, scale, 0, 0]);
+  } else {
+    view.call("setTransform:", [1, 0, 0, 1, 0, 0]);
   }
 
   if (settings.custom) {
-    const old = view.call("frame");
-    if (!old || old.length < 4) return;
+    const frame = view.call("frame");
+
+    if (!frame || frame.length < 4) return;
 
     view.call("setFrame:", [
-      settings.x / s,
-      settings.y / s,
-      old[2],
-      old[3]
+      settings.x / scale,
+      settings.y / scale,
+      frame[2],
+      frame[3]
     ]);
+
     return;
   }
 
   if (settings.fix) {
     const y = MODEL_FIX_Y[String(model())];
 
-    if (typeof y === "number") {
-      const old = view.call("frame");
+    if (typeof y !== "number") return;
 
-      if (old && old.length >= 4) {
-        view.call("setFrame:", [
-          old[0],
-          y / s,
-          old[2],
-          old[3]
-        ]);
-      }
-    }
+    const frame = view.call("frame");
+
+    if (!frame || frame.length < 4) return;
+
+    view.call("setFrame:", [
+      frame[0],
+      y / scale,
+      frame[2],
+      frame[3]
+    ]);
   }
 }
 
 hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
   orig();
 
-  if (!on || (!settings.fix && !settings.custom && !settings.scaleOn)) {
+  if (!on || !isTargetIsland(self)) return;
+
+  if (!settings.fix && !settings.custom && !settings.scaleOn) {
     return;
   }
 
@@ -104,7 +127,10 @@ hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
 
 hook("_SBSystemApertureMagiciansCurtainView", "didMoveToWindow", (self, orig) => {
   orig();
-  self.setHidden_(!!(on && (settings.fix || settings.custom)));
+
+  self.setHidden_(
+    !!(on && (settings.fix || settings.custom))
+  );
 });
 
 hook("_SBGainMapView", "didMoveToWindow", (self, orig) => {
@@ -141,6 +167,7 @@ hook("SBFTouchPassThroughView", "layoutSubviews", (self, orig) => {
   if (!on) return;
 
   const children = self.subviews();
+
   if (!children || children.count() !== 4) return;
 
   if (settings.opacityOn) {
@@ -167,8 +194,6 @@ hook("SBBannerWindow", "frame", (self, orig) => {
     return frame;
   }
 
-  const m = String(model());
-
   const sizes = {
     "iPhone10,3": [375, 812, 35],
     "iPhone10,6": [375, 812, 35],
@@ -189,7 +214,8 @@ hook("SBBannerWindow", "frame", (self, orig) => {
     "iPhone14,3": [428, 926, 42]
   };
 
-  const size = sizes[m];
+  const size = sizes[String(model())];
+
   if (!size) return frame;
 
   if (settings.notificationCustom) {
@@ -210,13 +236,9 @@ function apply() {
 
   const windows = views("SBSystemApertureWindow");
 
-  log("VisibleIsland: aperture windows:", windows.length);
+  if (!windows || windows.length === 0) return;
 
-  for (const window of windows) {
-    if (has(window, "setNeedsLayout")) {
-      window.setNeedsLayout();
-    }
-  }
+  windows[0].setNeedsLayout();
 }
 
 onPrefs(apply);
