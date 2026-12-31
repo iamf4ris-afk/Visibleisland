@@ -1,75 +1,60 @@
 
-name: Build and Deploy Pages
+import hashlib
+import json
+import pathlib
+import shutil
 
-on:
-  push:
-    branches:
-      - main
+ROOT = pathlib.Path(__file__).parent
+PUBLIC = ROOT / "public"
 
-  workflow_dispatch:
+def main():
+    shutil.rmtree(PUBLIC, ignore_errors=True)
+    (PUBLIC / "packages").mkdir(parents=True)
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+    source = json.loads((ROOT / "source.json").read_text())
+    repo = {**source, "packages": []}
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
+    for folder in (ROOT / "tweaks").iterdir():
+        manifest = folder / "package.json"
+        script_file = folder / "tweak.js"
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+        if not manifest.exists() or not script_file.exists():
+            continue
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+        package = json.loads(manifest.read_text())
+        script = script_file.read_text()
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
+        package_data = {
+            **{k: package[k] for k in (
+                "id", "name", "version", "author",
+                "section", "description"
+            ) if k in package},
+            "prefs": package.get("prefs", []),
+            "script": script
+        }
 
-      - name: Build JinsB repository
-        run: python3 build.py
+        data = json.dumps(package_data, indent=1).encode()
+        filename = f"packages/{package['id']}-{package['version']}.json"
 
-      - name: Verify generated files
-        run: |
-          if [ ! -d "public" ]; then
-            echo "ERROR: public directory was not generated"
-            exit 1
-          fi
+        (PUBLIC / filename).write_bytes(data)
 
-          if [ ! -f "public/repo.json" ]; then
-            echo "ERROR: public/repo.json is missing"
-            exit 1
-          fi
+        repo["packages"].append({
+            **{k: package[k] for k in (
+                "id", "name", "version", "author",
+                "section", "description"
+            ) if k in package},
+            "file": filename,
+            "sha256": hashlib.sha256(data).hexdigest()
+        })
 
-          if [ ! -f "public/index.html" ]; then
-            echo "ERROR: public/index.html is missing"
-            exit 1
-          fi
+    (PUBLIC / "repo.json").write_text(
+        json.dumps(repo, indent=1)
+    )
 
-          echo "Generated files:"
-          find public -maxdepth 3 -type f
+    shutil.copyfile(ROOT / "site/page.html", PUBLIC / "index.html")
+    shutil.copyfile(ROOT / "site/style.css", PUBLIC / "style.css")
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+    print("JinsB repository built successfully")
 
-      - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+if __name__ == "__main__":
+    main()
