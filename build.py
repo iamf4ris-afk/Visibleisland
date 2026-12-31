@@ -1,3 +1,4 @@
+
 import hashlib
 import json
 import pathlib
@@ -14,8 +15,14 @@ def main():
     repo = {**source, "packages": []}
 
     for folder in (ROOT / "tweaks").iterdir():
-        package = json.loads((folder / "package.json").read_text())
-        script = (folder / "tweak.js").read_text()
+        manifest = folder / "package.json"
+        script_file = folder / "tweak.js"
+
+        if not manifest.exists() or not script_file.exists():
+            continue
+
+        package = json.loads(manifest.read_text())
+        script = script_file.read_text()
 
         package_data = {
             **{k: package[k] for k in (
@@ -43,6 +50,9 @@ def main():
     (PUBLIC / "repo.json").write_text(
         json.dumps(repo, indent=1)
     )
+
+    shutil.copyfile(ROOT / "site/page.html", PUBLIC / "index.html")
+    shutil.copyfile(ROOT / "site/style.css", PUBLIC / "style.css")
 
     print("JinsB repository built successfully")
 
