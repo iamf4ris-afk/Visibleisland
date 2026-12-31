@@ -82,7 +82,10 @@ function setIslandFrame(view) {
 
       if (old && old.length >= 4) {
         view.call("setFrame:", [
-          old[0], y / s, old[2], old[3]
+          old[0],
+          y / s,
+          old[2],
+          old[3]
         ]);
       }
     }
@@ -91,9 +94,6 @@ function setIslandFrame(view) {
 
 hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
   orig();
-
-  const frame = self.call("frame");
-  log("VisibleIsland: aperture layout frame:", frame);
 
   if (!on || (!settings.fix && !settings.custom && !settings.scaleOn)) {
     return;
@@ -212,20 +212,9 @@ function apply() {
 
   log("VisibleIsland: aperture windows:", windows.length);
 
-  let index = 0;
-
   for (const window of windows) {
-    const frame = window.call("frame");
-
-    log("VisibleIsland: window", index, "frame:", frame);
-    index++;
-
     if (has(window, "setNeedsLayout")) {
       window.setNeedsLayout();
-    }
-
-    if (has(window, "layoutIfNeeded")) {
-      window.layoutIfNeeded();
     }
   }
 }
