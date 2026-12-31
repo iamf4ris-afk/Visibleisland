@@ -1,16 +1,18 @@
 {
- "name": "VisibleIsland",
- "description": "Experimental VisibleIsland port for JinsB",
+ "name": "VisibleIsland for JinsB",
+ "description": "A JinsB script port of VisibleIsland's Dynamic Island positioning and appearance features.",
+ "url": "https://github.com/iamf4ris-afk/Visibleisland",
+ "icon": "icon.png",
  "packages": [
   {
-   "id": "com.ethxnn88.visibleisland",
+   "id": "com.ethxnn88.visibleisland.jinsb",
    "name": "VisibleIsland",
    "version": "0.1.0",
-   "author": "VisibleIsland-JinsB contributors",
-   "description": "Experimental JinsB-native port scaffold. Source format validated; SpringBoard behavior is not implemented or device-tested.",
+   "author": "ethxnn88; JinsB port by iamf4ris-afk",
+   "description": "Adds VisibleIsland positioning and appearance controls for older devices. Experimental iOS 27 port.",
    "section": "System",
-   "file": "packages/com.ethxnn88.visibleisland-0.1.0.json",
-   "sha256": "f53b4e8e8b8666f59831185b876473d7d235f8beb38f9b9f28e98780ab1d485d"
+   "file": "packages/com.ethxnn88.visibleisland.jinsb-0.1.0.json",
+   "sha256": "0e2a539fdf56adb2718216b51e292c618594856ab7b8af312ebd4898863339f1"
   }
  ]
 }

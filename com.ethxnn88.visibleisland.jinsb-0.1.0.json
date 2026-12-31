@@ -2,106 +2,88 @@
  "id": "com.ethxnn88.visibleisland.jinsb",
  "name": "VisibleIsland",
  "version": "0.1.0",
- "author": "VisibleIsland port",
- "description": "Position and customize the System Aperture on supported SpringBoard builds. Early JinsB port; test before enabling.",
+ "author": "ethxnn88; JinsB port by iamf4ris-afk",
+ "description": "Adds VisibleIsland positioning and appearance controls for older devices. Experimental iOS 27 port.",
  "section": "System",
  "prefs": [
   {
-   "key": "enabled",
-   "title": "Enable VisibleIsland",
+   "key": "fixEnabled",
+   "title": "Fix Island Position",
    "kind": "switch",
    "default": false
   },
   {
-   "key": "fixPosition",
-   "title": "Automatic position correction",
+   "key": "posEnabled",
+   "title": "Use Custom Position",
    "kind": "switch",
    "default": false
   },
   {
-   "key": "customPosition",
-   "title": "Use custom position",
-   "kind": "switch",
-   "default": false
+   "key": "xPos",
+   "title": "Horizontal Position",
+   "kind": "text",
+   "default": "0"
   },
   {
-   "key": "x",
-   "title": "Horizontal offset",
-   "kind": "slider",
-   "min": -100,
-   "max": 100,
-   "step": 1,
-   "default": 0
-  },
-  {
-   "key": "y",
-   "title": "Vertical offset",
-   "kind": "slider",
-   "min": -50,
-   "max": 150,
-   "step": 1,
-   "default": 24
+   "key": "yPos",
+   "title": "Vertical Position",
+   "kind": "text",
+   "default": "20.5"
   },
   {
    "key": "scaleEnabled",
-   "title": "Enable island scaling",
+   "title": "Use Custom Scale",
    "kind": "switch",
    "default": false
   },
   {
    "key": "scale",
-   "title": "Island scale",
+   "title": "Scale",
    "kind": "slider",
+   "default": 1.0,
    "min": 0.5,
    "max": 1.5,
-   "step": 0.05,
-   "default": 1.0
+   "step": 0.05
   },
   {
-   "key": "hideIdle",
-   "title": "Hide island when idle",
+   "key": "hideEnabled",
+   "title": "Hide When Not in Use",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "lineDisabled",
+   "title": "Disable Island Outline",
    "kind": "switch",
    "default": false
   },
   {
    "key": "notificationFix",
-   "title": "Move notification banners below island",
+   "title": "Fix Notification Positioning",
    "kind": "switch",
    "default": false
   },
   {
-   "key": "notificationCustom",
-   "title": "Use custom notification position",
+   "key": "notEnabled",
+   "title": "Use Custom Notification Position",
    "kind": "switch",
    "default": false
   },
   {
-   "key": "notificationY",
-   "title": "Notification vertical offset",
-   "kind": "slider",
-   "min": 0,
-   "max": 160,
-   "step": 1,
-   "default": 40
+   "key": "xNot",
+   "title": "Notification X Position",
+   "kind": "text",
+   "default": "0"
   },
   {
-   "key": "transparencyEnabled",
-   "title": "Enable island transparency",
-   "kind": "switch",
-   "default": false
-  },
-  {
-   "key": "alpha",
-   "title": "Island opacity",
-   "kind": "slider",
-   "min": 0.1,
-   "max": 1.0,
-   "step": 0.05,
-   "default": 0.75
+   "key": "yNot",
+   "title": "Notification Y Position",
+   "kind": "text",
+   "default": "40"
   },
   {
    "key": "colorEnabled",
-   "title": "Use custom island color",
+   "title": "Use Custom Color",
    "kind": "switch",
    "default": false
   },
@@ -109,40 +91,48 @@
    "key": "red",
    "title": "Red",
    "kind": "slider",
-   "min": 0,
-   "max": 1,
-   "step": 0.05,
-   "default": 0
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
   },
   {
    "key": "green",
    "title": "Green",
    "kind": "slider",
-   "min": 0,
-   "max": 1,
-   "step": 0.05,
-   "default": 0
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
   },
   {
    "key": "blue",
    "title": "Blue",
    "kind": "slider",
-   "min": 0,
-   "max": 1,
-   "step": 0.05,
-   "default": 0
+   "default": 0.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
   },
   {
-   "key": "hideOutline",
-   "title": "Hide island outline",
+   "key": "transEnabled",
+   "title": "Use Custom Opacity",
    "kind": "switch",
    "default": false
   },
   {
-   "key": "info",
-   "title": "Early port. Private SpringBoard classes and selectors may differ on iOS 27.",
-   "kind": "note"
+   "key": "alpha",
+   "title": "Opacity",
+   "kind": "slider",
+   "default": 1.0,
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.01
+  },
+  {
+   "kind": "note",
+   "title": "Experimental port. Device-specific offsets and private SpringBoard hooks need testing on your iOS build."
   }
  ],
- "script": "// VisibleIsland — JinsB-native JavaScript port (early preview).\n// Based on the public VisibleIsland 2.0 behavior. Private SpringBoard APIs\n// can change between iOS builds; all features are opt-in and guarded.\n\nconst deviceModel = String(device.model || \"\");\nconst autoYByModel = {\n  \"iPhone10,3\": 20.5, \"iPhone10,6\": 20.5, \"iPhone11,2\": 20.5,\n  \"iPhone12,3\": 20.5, \"iPhone11,6\": 22.5, \"iPhone12,5\": 22.5,\n  \"iPhone11,8\": 22.5, \"iPhone12,1\": 22.5, \"iPhone13,2\": 21.5,\n  \"iPhone13,3\": 21.5, \"iPhone13,1\": 19.5, \"iPhone13,4\": 22.3,\n  \"iPhone14,5\": 24, \"iPhone14,2\": 24, \"iPhone14,7\": 24,\n  \"iPhone14,4\": 22.5, \"iPhone14,3\": 26\n};\n\nfunction enabled(key) {\n  return !!pref(key);\n}\nfunction numberPref(key, fallback) {\n  const n = Number(pref(key));\n  return Number.isFinite(n) ? n : fallback;\n}\nfunction setFrameOrigin(view, x, y) {\n  const f = view.frame();\n  if (!Array.isArray(f) || f.length < 4) return;\n  f[0] = x;\n  f[1] = y;\n  view.setFrame_(f);\n}\nfunction applyIslandLayout(view) {\n  if (!enabled(\"enabled\")) return;\n\n  const scale = enabled(\"scaleEnabled\") ? numberPref(\"scale\", 1) : 1;\n  if (scale !== 1) {\n    // CGAffineTransform: [a, b, c, d, tx, ty]\n    view.setTransform_([scale, 0, 0, scale, 0, 0]);\n  }\n\n  let x = 0;\n  let y = null;\n\n  if (enabled(\"customPosition\")) {\n    x = numberPref(\"x\", 0);\n    y = numberPref(\"y\", 24);\n  } else if (enabled(\"fixPosition\")) {\n    // Original VisibleIsland offsets are known for these notched iPhones.\n    // Unknown models (including iPads) are left at the system position.\n    if (Object.prototype.hasOwnProperty.call(autoYByModel, deviceModel)) {\n      y = autoYByModel[deviceModel];\n    }\n  }\n\n  if (y !== null) {\n    const f = view.frame();\n    if (Array.isArray(f) && f.length >= 4) {\n      f[0] = x;\n      f[1] = y / scale;\n      view.setFrame_(f);\n    }\n  }\n}\n\nhook(\"SBSystemApertureWindow\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  applyIslandLayout(self);\n});\n\nhook(\"_SBSystemApertureMagiciansCurtainView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (!enabled(\"enabled\")) return;\n  self.setHidden_(enabled(\"fixPosition\") || enabled(\"customPosition\"));\n});\n\nhook(\"_SBGainMapView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (enabled(\"enabled\") && enabled(\"hideIdle\") && self.superview()) {\n    self.removeFromSuperview();\n  }\n});\n\nhook(\"_SBSystemApertureContainerViewContentView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!enabled(\"enabled\") || !enabled(\"colorEnabled\")) return;\n  if (self.backgroundColor()) return;\n\n  const color = cls(\"UIColor\").call(\n    \"colorWithRed:green:blue:alpha:\",\n    numberPref(\"red\", 0),\n    numberPref(\"green\", 0),\n    numberPref(\"blue\", 0),\n    1\n  );\n  if (color) self.setBackgroundColor_(color);\n});\n\nhook(\"SBFTouchPassThroughView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!enabled(\"enabled\")) return;\n\n  const subviews = self.subviews();\n  if (!Array.isArray(subviews) || subviews.length !== 4) return;\n\n  if (enabled(\"transparencyEnabled\")) {\n    const target = subviews[2];\n    if (target && target.alpha() === 1 && !target.isUserInteractionEnabled()) {\n      target.setAlpha_(numberPref(\"alpha\", 0.75));\n    }\n  }\n\n  if (enabled(\"hideOutline\")) {\n    const line = subviews[1];\n    if (line && line.alpha() === 1 && !line.isUserInteractionEnabled()) {\n      line.setHidden_(true);\n    }\n  }\n});\n\nhook(\"SBBannerWindow\", \"frame\", (self, orig) => {\n  const frame = orig();\n  if (!enabled(\"enabled\") || !enabled(\"notificationFix\")) return frame;\n  if (!Array.isArray(frame) || frame.length < 4) return frame;\n\n  const out = frame.slice();\n  if (enabled(\"notificationCustom\")) {\n    out[1] = numberPref(\"notificationY\", 40);\n  } else if (Object.prototype.hasOwnProperty.call(autoYByModel, deviceModel)) {\n    // Use the original VisibleIsland banner offsets for known iPhone models.\n    const bannerY = {\n      \"iPhone10,3\":35, \"iPhone10,6\":35, \"iPhone11,2\":35, \"iPhone12,3\":35,\n      \"iPhone11,6\":37, \"iPhone12,5\":37, \"iPhone11,8\":37, \"iPhone12,1\":37,\n      \"iPhone13,2\":35, \"iPhone13,3\":35, \"iPhone13,1\":33, \"iPhone13,4\":38,\n      \"iPhone14,5\":40, \"iPhone14,2\":40, \"iPhone14,7\":40, \"iPhone14,4\":38,\n      \"iPhone14,3\":42\n    };\n    out[1] = bannerY[deviceModel];\n  }\n  return out;\n});\n\nhook(\"SBBannerWindow\", \"setFrame:\", (self, orig, frame) => {\n  if (enabled(\"enabled\") && enabled(\"notificationFix\") &&\n      Array.isArray(frame) && frame.length >= 4) {\n    const out = frame.slice();\n    if (enabled(\"notificationCustom\")) {\n      out[1] = numberPref(\"notificationY\", 40);\n    } else if (Object.prototype.hasOwnProperty.call(autoYByModel, deviceModel)) {\n      const bannerY = {\n        \"iPhone10,3\":35, \"iPhone10,6\":35, \"iPhone11,2\":35, \"iPhone12,3\":35,\n        \"iPhone11,6\":37, \"iPhone12,5\":37, \"iPhone11,8\":37, \"iPhone12,1\":37,\n        \"iPhone13,2\":35, \"iPhone13,3\":35, \"iPhone13,1\":33, \"iPhone13,4\":38,\n        \"iPhone14,5\":40, \"iPhone14,2\":40, \"iPhone14,7\":40, \"iPhone14,4\":38,\n        \"iPhone14,3\":42\n      };\n      out[1] = bannerY[deviceModel];\n    }\n    return orig(out);\n  }\n  return orig(frame);\n});\n\nonPrefs(() => {\n  log(\"VisibleIsland: settings changed; layout will be applied on next SpringBoard layout.\");\n});\nonSwitch(on => {\n  if (!on) log(\"VisibleIsland switched off; hooks now pass through.\");\n  else log(\"VisibleIsland switched on.\");\n});\n"
+ "script": "// VisibleIsland for JinsB\n// Ported from the public VisibleIsland Tweak.xm implementation by ethxnn88.\n// JinsB script API: hook(), cls(), pref(), onPrefs(), onSwitch(), after(), log().\n//\n// Important: SpringBoard's private classes and view hierarchy can change between iOS builds.\n// This port is experimental and has not been tested on-device.\n\nconst VERSION = \"0.1.0\";\nconst MODEL_FIX_Y = {\n  \"iPhone10,3\": 20.5, \"iPhone10,6\": 20.5, \"iPhone11,2\": 20.5,\n  \"iPhone12,3\": 20.5, \"iPhone11,6\": 22.5, \"iPhone12,5\": 22.5,\n  \"iPhone11,8\": 22.5, \"iPhone12,1\": 22.5,\n  \"iPhone13,2\": 22.5, \"iPhone13,3\": 22.5, \"iPhone13,1\": 22.5,\n  \"iPhone13,4\": 22.5, \"iPhone14,5\": 24, \"iPhone14,2\": 24,\n  \"iPhone14,7\": 24, \"iPhone14,4\": 22.5, \"iPhone14,3\": 26\n};\n\nlet on = true;\nlet settings = {};\n\nconst enabled = key => !!pref(key);\nconst number = (key, fallback) => {\n  const value = Number(pref(key));\n  return Number.isFinite(value) ? value : fallback;\n};\nconst has = (obj, selector) => !!obj && obj.call(\"respondsToSelector:\", selector);\nconst model = () => (typeof device !== \"undefined\" && device ? (device.machine || device.modelIdentifier || device.model) : \"\") || \"\";\n\nfunction refresh() {\n  settings = {\n    fix: enabled(\"fixEnabled\"),\n    custom: enabled(\"posEnabled\"),\n    scaleOn: enabled(\"scaleEnabled\"),\n    scale: Math.max(0.1, number(\"scale\", 1)),\n    hideIdle: enabled(\"hideEnabled\"),\n    hideOutline: enabled(\"lineDisabled\"),\n    notificationFix: enabled(\"notificationFix\"),\n    notificationCustom: enabled(\"notEnabled\"),\n    x: number(\"xPos\", 0),\n    y: number(\"yPos\", 20.5),\n    nx: number(\"xNot\", 0),\n    ny: number(\"yNot\", 40),\n    colorOn: enabled(\"colorEnabled\"),\n    red: number(\"red\", 0),\n    green: number(\"green\", 0),\n    blue: number(\"blue\", 0),\n    opacityOn: enabled(\"transEnabled\"),\n    alpha: number(\"alpha\", 1)\n  };\n}\n\nfunction setIslandFrame(view) {\n  const s = settings.scaleOn ? settings.scale : 1;\n  if (settings.scaleOn) view.call(\"setTransform:\", [s, 0, 0, s, 0, 0]);\n\n  // A custom position takes priority over the automatic model offset.\n  if (settings.custom) {\n    const old = view.call(\"frame\");\n    if (!old || old.length < 4) return;\n    const frame = [settings.x / s, settings.y / s, old[2], old[3]];\n    view.call(\"setFrame:\", frame);\n    return;\n  }\n\n  if (settings.fix) {\n    const y = MODEL_FIX_Y[String(model())];\n    if (typeof y === \"number\") {\n      const old = view.call(\"frame\");\n      if (old && old.length >= 4) view.call(\"setFrame:\", [old[0], y / s, old[2], old[3]]);\n    }\n  }\n}\n\nhook(\"SBSystemApertureWindow\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!on || (!settings.fix && !settings.custom && !settings.scaleOn)) return;\n  setIslandFrame(self);\n});\n\nhook(\"_SBSystemApertureMagiciansCurtainView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  self.setHidden_(!!(on && (settings.fix || settings.custom)));\n});\n\nhook(\"_SBGainMapView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (on && settings.hideIdle && self.superview()) self.removeFromSuperview();\n});\n\nhook(\"_SBSystemApertureContainerViewContentView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!on || !settings.colorOn) return;\n  const current = self.backgroundColor();\n  if (!current) {\n    const color = cls(\"UIColor\").call(\n      \"colorWithRed:green:blue:alpha:\",\n      settings.red, settings.green, settings.blue, 1\n    );\n    self.setBackgroundColor_(color);\n  }\n});\n\nhook(\"SBFTouchPassThroughView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!on) return;\n  const children = self.subviews();\n  if (!children || children.count() !== 4) return;\n\n  if (settings.opacityOn) {\n    const target = children.call(\"objectAtIndex:\", 2);\n    if (target && target.alpha() === 1 && !target.isUserInteractionEnabled()) {\n      target.setAlpha_(settings.alpha);\n    }\n  }\n\n  if (settings.hideOutline) {\n    const outline = children.call(\"objectAtIndex:\", 1);\n    if (outline && outline.alpha() === 1 && !outline.isUserInteractionEnabled()) {\n      outline.setHidden_(true);\n    }\n  }\n});\n\nhook(\"SBBannerWindow\", \"frame\", (self, orig) => {\n  const frame = orig();\n  if (!on || (!settings.notificationFix && !settings.notificationCustom)) return frame;\n\n  const m = String(model());\n  const sizes = {\n    \"iPhone10,3\": [375, 812, 35], \"iPhone10,6\": [375, 812, 35],\n    \"iPhone11,2\": [375, 812, 35], \"iPhone12,3\": [375, 812, 35],\n    \"iPhone11,6\": [414, 896, 37], \"iPhone12,5\": [414, 896, 37],\n    \"iPhone11,8\": [414, 896, 37], \"iPhone12,1\": [414, 896, 37],\n    \"iPhone13,2\": [390, 844, 35], \"iPhone13,3\": [390, 844, 35],\n    \"iPhone13,1\": [360, 780, 33], \"iPhone13,4\": [428, 926, 38],\n    \"iPhone14,5\": [390, 844, 40], \"iPhone14,2\": [390, 844, 40],\n    \"iPhone14,7\": [390, 844, 40], \"iPhone14,4\": [360, 780, 38],\n    \"iPhone14,3\": [428, 926, 42]\n  };\n  const size = sizes[m];\n  if (!size) return frame;\n\n  if (settings.notificationCustom) {\n    return [settings.nx, settings.ny, size[0], size[1]];\n  }\n  if (settings.notificationFix) {\n    return [0, size[2], size[0], size[1]];\n  }\n  return frame;\n});\n\nfunction apply() {\n  refresh();\n  if (!on) return;\n  // Re-layout existing aperture windows after preference changes.\n  const windows = views(\"SBSystemApertureWindow\");\n  for (const window of windows) {\n    if (has(window, \"setNeedsLayout\")) window.setNeedsLayout();\n    if (has(window, \"layoutIfNeeded\")) window.layoutIfNeeded();\n  }\n}\n\nonPrefs(apply);\nonSwitch(value => {\n  on = !!value;\n  if (on) apply();\n  else {\n    // Restore the stock layout by asking SpringBoard to lay out the aperture again.\n    const windows = views(\"SBSystemApertureWindow\");\n    for (const window of windows) {\n      window.call(\"setTransform:\", [1, 0, 0, 1, 0, 0]);\n      window.setNeedsLayout();\n    }\n  }\n});\n\nafter(1, () => {\n  refresh();\n  apply();\n  log(\"VisibleIsland\", VERSION, \"loaded; model:\", String(model()));\n});\n"
 }
