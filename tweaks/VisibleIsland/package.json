@@ -1,0 +1,137 @@
+{
+  "id": "com.ethxnn88.visibleisland.jinsb",
+  "name": "VisibleIsland",
+  "version": "0.1.0",
+  "author": "ethxnn88; JinsB port by iamf4ris-afk",
+  "section": "System",
+  "description": "Adds VisibleIsland positioning and appearance controls for older devices. Experimental iOS 27 port.",
+  "prefs": [
+    {
+      "key": "fixEnabled",
+      "title": "Fix Island Position",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "posEnabled",
+      "title": "Use Custom Position",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "xPos",
+      "title": "Horizontal Position",
+      "kind": "text",
+      "default": "0"
+    },
+    {
+      "key": "yPos",
+      "title": "Vertical Position",
+      "kind": "text",
+      "default": "20.5"
+    },
+    {
+      "key": "scaleEnabled",
+      "title": "Use Custom Scale",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "scale",
+      "title": "Scale",
+      "kind": "slider",
+      "default": 1.0,
+      "min": 0.5,
+      "max": 1.5,
+      "step": 0.05
+    },
+    {
+      "key": "hideEnabled",
+      "title": "Hide When Not in Use",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "lineDisabled",
+      "title": "Disable Island Outline",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "notificationFix",
+      "title": "Fix Notification Positioning",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "notEnabled",
+      "title": "Use Custom Notification Position",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "xNot",
+      "title": "Notification X Position",
+      "kind": "text",
+      "default": "0"
+    },
+    {
+      "key": "yNot",
+      "title": "Notification Y Position",
+      "kind": "text",
+      "default": "40"
+    },
+    {
+      "key": "colorEnabled",
+      "title": "Use Custom Color",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "red",
+      "title": "Red",
+      "kind": "slider",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "key": "green",
+      "title": "Green",
+      "kind": "slider",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "key": "blue",
+      "title": "Blue",
+      "kind": "slider",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "key": "transEnabled",
+      "title": "Use Custom Opacity",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "alpha",
+      "title": "Opacity",
+      "kind": "slider",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+    },
+    {
+      "kind": "note",
+      "title": "Experimental port. Device-specific offsets and private SpringBoard hooks need testing on your iOS build."
+    }
+  ]
+}
