@@ -34,6 +34,9 @@ const number = (key, fallback) => {
   return Number.isFinite(value) ? value : fallback;
 };
 
+const has = (obj, selector) =>
+  !!obj && obj.call("respondsToSelector:", selector);
+
 const model = () =>
   (typeof device !== "undefined" && device
     ? (device.machine || device.modelIdentifier || device.model)
@@ -60,15 +63,6 @@ function refresh() {
     opacityOn: enabled("transEnabled"),
     alpha: number("alpha", 1)
   };
-}
-
-// Only modify the first aperture window returned by JinsB.
-function isTargetIsland(self) {
-  const windows = views("SBSystemApertureWindow");
-
-  if (!windows || windows.length === 0) return false;
-
-  return !!self.call("isEqual:", windows[0]);
 }
 
 function setIslandFrame(view) {
@@ -116,7 +110,7 @@ function setIslandFrame(view) {
 hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
   orig();
 
-  if (!on || !isTargetIsland(self)) return;
+  if (!on) return;
 
   if (!settings.fix && !settings.custom && !settings.scaleOn) {
     return;
@@ -238,7 +232,11 @@ function apply() {
 
   if (!windows || windows.length === 0) return;
 
-  windows[0].setNeedsLayout();
+  for (const window of windows) {
+    if (has(window, "setNeedsLayout")) {
+      window.setNeedsLayout();
+    }
+  }
 }
 
 onPrefs(apply);
