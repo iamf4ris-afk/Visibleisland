@@ -1,0 +1,148 @@
+{
+ "id": "com.ethxnn88.visibleisland.jinsb",
+ "name": "VisibleIsland",
+ "version": "0.1.0",
+ "author": "VisibleIsland port",
+ "description": "Position and customize the System Aperture on supported SpringBoard builds. Early JinsB port; test before enabling.",
+ "section": "System",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Enable VisibleIsland",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fixPosition",
+   "title": "Automatic position correction",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "customPosition",
+   "title": "Use custom position",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "x",
+   "title": "Horizontal offset",
+   "kind": "slider",
+   "min": -100,
+   "max": 100,
+   "step": 1,
+   "default": 0
+  },
+  {
+   "key": "y",
+   "title": "Vertical offset",
+   "kind": "slider",
+   "min": -50,
+   "max": 150,
+   "step": 1,
+   "default": 24
+  },
+  {
+   "key": "scaleEnabled",
+   "title": "Enable island scaling",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "scale",
+   "title": "Island scale",
+   "kind": "slider",
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.05,
+   "default": 1.0
+  },
+  {
+   "key": "hideIdle",
+   "title": "Hide island when idle",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "notificationFix",
+   "title": "Move notification banners below island",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "notificationCustom",
+   "title": "Use custom notification position",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "notificationY",
+   "title": "Notification vertical offset",
+   "kind": "slider",
+   "min": 0,
+   "max": 160,
+   "step": 1,
+   "default": 40
+  },
+  {
+   "key": "transparencyEnabled",
+   "title": "Enable island transparency",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "alpha",
+   "title": "Island opacity",
+   "kind": "slider",
+   "min": 0.1,
+   "max": 1.0,
+   "step": 0.05,
+   "default": 0.75
+  },
+  {
+   "key": "colorEnabled",
+   "title": "Use custom island color",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "red",
+   "title": "Red",
+   "kind": "slider",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "default": 0
+  },
+  {
+   "key": "green",
+   "title": "Green",
+   "kind": "slider",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "default": 0
+  },
+  {
+   "key": "blue",
+   "title": "Blue",
+   "kind": "slider",
+   "min": 0,
+   "max": 1,
+   "step": 0.05,
+   "default": 0
+  },
+  {
+   "key": "hideOutline",
+   "title": "Hide island outline",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "info",
+   "title": "Early port. Private SpringBoard classes and selectors may differ on iOS 27.",
+   "kind": "note"
+  }
+ ],
+ "script": "// VisibleIsland — JinsB-native JavaScript port (early preview).\n// Based on the public VisibleIsland 2.0 behavior. Private SpringBoard APIs\n// can change between iOS builds; all features are opt-in and guarded.\n\nconst deviceModel = String(device.model || \"\");\nconst autoYByModel = {\n  \"iPhone10,3\": 20.5, \"iPhone10,6\": 20.5, \"iPhone11,2\": 20.5,\n  \"iPhone12,3\": 20.5, \"iPhone11,6\": 22.5, \"iPhone12,5\": 22.5,\n  \"iPhone11,8\": 22.5, \"iPhone12,1\": 22.5, \"iPhone13,2\": 21.5,\n  \"iPhone13,3\": 21.5, \"iPhone13,1\": 19.5, \"iPhone13,4\": 22.3,\n  \"iPhone14,5\": 24, \"iPhone14,2\": 24, \"iPhone14,7\": 24,\n  \"iPhone14,4\": 22.5, \"iPhone14,3\": 26\n};\n\nfunction enabled(key) {\n  return !!pref(key);\n}\nfunction numberPref(key, fallback) {\n  const n = Number(pref(key));\n  return Number.isFinite(n) ? n : fallback;\n}\nfunction setFrameOrigin(view, x, y) {\n  const f = view.frame();\n  if (!Array.isArray(f) || f.length < 4) return;\n  f[0] = x;\n  f[1] = y;\n  view.setFrame_(f);\n}\nfunction applyIslandLayout(view) {\n  if (!enabled(\"enabled\")) return;\n\n  const scale = enabled(\"scaleEnabled\") ? numberPref(\"scale\", 1) : 1;\n  if (scale !== 1) {\n    // CGAffineTransform: [a, b, c, d, tx, ty]\n    view.setTransform_([scale, 0, 0, scale, 0, 0]);\n  }\n\n  let x = 0;\n  let y = null;\n\n  if (enabled(\"customPosition\")) {\n    x = numberPref(\"x\", 0);\n    y = numberPref(\"y\", 24);\n  } else if (enabled(\"fixPosition\")) {\n    // Original VisibleIsland offsets are known for these notched iPhones.\n    // Unknown models (including iPads) are left at the system position.\n    if (Object.prototype.hasOwnProperty.call(autoYByModel, deviceModel)) {\n      y = autoYByModel[deviceModel];\n    }\n  }\n\n  if (y !== null) {\n    const f = view.frame();\n    if (Array.isArray(f) && f.length >= 4) {\n      f[0] = x;\n      f[1] = y / scale;\n      view.setFrame_(f);\n    }\n  }\n}\n\nhook(\"SBSystemApertureWindow\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  applyIslandLayout(self);\n});\n\nhook(\"_SBSystemApertureMagiciansCurtainView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (!enabled(\"enabled\")) return;\n  self.setHidden_(enabled(\"fixPosition\") || enabled(\"customPosition\"));\n});\n\nhook(\"_SBGainMapView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (enabled(\"enabled\") && enabled(\"hideIdle\") && self.superview()) {\n    self.removeFromSuperview();\n  }\n});\n\nhook(\"_SBSystemApertureContainerViewContentView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!enabled(\"enabled\") || !enabled(\"colorEnabled\")) return;\n  if (self.backgroundColor()) return;\n\n  const color = cls(\"UIColor\").call(\n    \"colorWithRed:green:blue:alpha:\",\n    numberPref(\"red\", 0),\n    numberPref(\"green\", 0),\n    numberPref(\"blue\", 0),\n    1\n  );\n  if (color) self.setBackgroundColor_(color);\n});\n\nhook(\"SBFTouchPassThroughView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!enabled(\"enabled\")) return;\n\n  const subviews = self.subviews();\n  if (!Array.isArray(subviews) || subviews.length !== 4) return;\n\n  if (enabled(\"transparencyEnabled\")) {\n    const target = subviews[2];\n    if (target && target.alpha() === 1 && !target.isUserInteractionEnabled()) {\n      target.setAlpha_(numberPref(\"alpha\", 0.75));\n    }\n  }\n\n  if (enabled(\"hideOutline\")) {\n    const line = subviews[1];\n    if (line && line.alpha() === 1 && !line.isUserInteractionEnabled()) {\n      line.setHidden_(true);\n    }\n  }\n});\n\nhook(\"SBBannerWindow\", \"frame\", (self, orig) => {\n  const frame = orig();\n  if (!enabled(\"enabled\") || !enabled(\"notificationFix\")) return frame;\n  if (!Array.isArray(frame) || frame.length < 4) return frame;\n\n  const out = frame.slice();\n  if (enabled(\"notificationCustom\")) {\n    out[1] = numberPref(\"notificationY\", 40);\n  } else if (Object.prototype.hasOwnProperty.call(autoYByModel, deviceModel)) {\n    // Use the original VisibleIsland banner offsets for known iPhone models.\n    const bannerY = {\n      \"iPhone10,3\":35, \"iPhone10,6\":35, \"iPhone11,2\":35, \"iPhone12,3\":35,\n      \"iPhone11,6\":37, \"iPhone12,5\":37, \"iPhone11,8\":37, \"iPhone12,1\":37,\n      \"iPhone13,2\":35, \"iPhone13,3\":35, \"iPhone13,1\":33, \"iPhone13,4\":38,\n      \"iPhone14,5\":40, \"iPhone14,2\":40, \"iPhone14,7\":40, \"iPhone14,4\":38,\n      \"iPhone14,3\":42\n    };\n    out[1] = bannerY[deviceModel];\n  }\n  return out;\n});\n\nhook(\"SBBannerWindow\", \"setFrame:\", (self, orig, frame) => {\n  if (enabled(\"enabled\") && enabled(\"notificationFix\") &&\n      Array.isArray(frame) && frame.length >= 4) {\n    const out = frame.slice();\n    if (enabled(\"notificationCustom\")) {\n      out[1] = numberPref(\"notificationY\", 40);\n    } else if (Object.prototype.hasOwnProperty.call(autoYByModel, deviceModel)) {\n      const bannerY = {\n        \"iPhone10,3\":35, \"iPhone10,6\":35, \"iPhone11,2\":35, \"iPhone12,3\":35,\n        \"iPhone11,6\":37, \"iPhone12,5\":37, \"iPhone11,8\":37, \"iPhone12,1\":37,\n        \"iPhone13,2\":35, \"iPhone13,3\":35, \"iPhone13,1\":33, \"iPhone13,4\":38,\n        \"iPhone14,5\":40, \"iPhone14,2\":40, \"iPhone14,7\":40, \"iPhone14,4\":38,\n        \"iPhone14,3\":42\n      };\n      out[1] = bannerY[deviceModel];\n    }\n    return orig(out);\n  }\n  return orig(frame);\n});\n\nonPrefs(() => {\n  log(\"VisibleIsland: settings changed; layout will be applied on next SpringBoard layout.\");\n});\nonSwitch(on => {\n  if (!on) log(\"VisibleIsland switched off; hooks now pass through.\");\n  else log(\"VisibleIsland switched on.\");\n});\n"
+}

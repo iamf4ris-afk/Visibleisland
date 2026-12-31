@@ -1,0 +1,16 @@
+{
+ "name": "VisibleIsland",
+ "description": "A JinsB-native port of VisibleIsland's Dynamic Island positioning and appearance controls.",
+ "packages": [
+  {
+   "id": "com.ethxnn88.visibleisland.jinsb",
+   "name": "VisibleIsland",
+   "version": "0.1.0",
+   "author": "VisibleIsland port",
+   "description": "Position and customize the System Aperture on supported SpringBoard builds. Early JinsB port; test before enabling.",
+   "section": "System",
+   "file": "packages/com.ethxnn88.visibleisland.jinsb-0.1.0.json",
+   "sha256": "5d3eb70dfcb09385baa148ecb5f6128c52564b2a2ebb23edc1bc2bd68d2434ce"
+  }
+ ]
+}
