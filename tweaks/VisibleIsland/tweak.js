@@ -2,7 +2,7 @@
 // VisibleIsland for JinsB
 // Experimental VisibleIsland port.
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 
 const MODEL_FIX_Y = {
   "iPhone10,3": 20.5,
@@ -57,6 +57,15 @@ const number = (key, fallback) => {
 const has = (obj, selector) =>
   !!obj && obj.call("respondsToSelector:", selector);
 
+// Only modify the actual Jindo Dynamic Island window.
+function isJindoWindow(view) {
+  if (!view || !has(view, "accessibilityIdentifier")) {
+    return false;
+  }
+
+  return String(view.call("accessibilityIdentifier") || "") === "jindo";
+}
+
 const model = () =>
   (typeof device !== "undefined" && device
     ? (device.machine || device.modelIdentifier || device.model)
@@ -86,16 +95,13 @@ function refresh() {
 }
 
 function setIslandFrame(view) {
-  if (!view) return;
+  if (!view || !isJindoWindow(view)) return;
 
   const scale = settings.scaleOn ? settings.scale : 1;
 
-  if (settings.scaleOn || has(view, "setTransform:")) {
-    view.call(
-      "setTransform:",
-      [scale, 0, 0, scale, 0, 0]
-    );
-  }
+  view.call("setTransform:", [
+    scale, 0, 0, scale, 0, 0
+  ]);
 
   if (settings.custom) {
     const frame = view.call("frame");
@@ -133,7 +139,7 @@ function setIslandFrame(view) {
 hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
   orig();
 
-  if (!on) return;
+  if (!on || !isJindoWindow(self)) return;
 
   if (!settings.fix && !settings.custom && !settings.scaleOn) {
     return;
@@ -239,11 +245,19 @@ function apply() {
 
   if (!windows || !windows.length) return;
 
+  let found = false;
+
   for (const window of windows) {
+    if (!isJindoWindow(window)) continue;
+
+    found = true;
+
     if (has(window, "setNeedsLayout")) {
       window.setNeedsLayout();
     }
   }
+
+  log("VisibleIsland", VERSION, "Jindo window found:", found);
 }
 
 function resetIslandWindows() {
@@ -252,11 +266,9 @@ function resetIslandWindows() {
   if (!windows) return;
 
   for (const window of windows) {
-    if (!window) continue;
+    if (!isJindoWindow(window)) continue;
 
-    if (has(window, "setTransform:")) {
-      window.call("setTransform:", [1, 0, 0, 1, 0, 0]);
-    }
+    window.call("setTransform:", [1, 0, 0, 1, 0, 0]);
 
     if (has(window, "setNeedsLayout")) {
       window.setNeedsLayout();
