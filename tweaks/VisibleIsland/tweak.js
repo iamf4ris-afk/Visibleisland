@@ -2,7 +2,7 @@
 // VisibleIsland for JinsB
 // Experimental VisibleIsland port.
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const MODEL_FIX_Y = {
   "iPhone10,3": 20.5,
@@ -22,6 +22,26 @@ const MODEL_FIX_Y = {
   "iPhone14,7": 24,
   "iPhone14,4": 22.5,
   "iPhone14,3": 26
+};
+
+const BANNER_SIZES = {
+  "iPhone10,3": [375, 812, 35],
+  "iPhone10,6": [375, 812, 35],
+  "iPhone11,2": [375, 812, 35],
+  "iPhone12,3": [375, 812, 35],
+  "iPhone11,6": [414, 896, 37],
+  "iPhone12,5": [414, 896, 37],
+  "iPhone11,8": [414, 896, 37],
+  "iPhone12,1": [414, 896, 37],
+  "iPhone13,2": [390, 844, 35],
+  "iPhone13,3": [390, 844, 35],
+  "iPhone13,1": [360, 780, 33],
+  "iPhone13,4": [428, 926, 38],
+  "iPhone14,5": [390, 844, 40],
+  "iPhone14,2": [390, 844, 40],
+  "iPhone14,7": [390, 844, 40],
+  "iPhone14,4": [360, 780, 38],
+  "iPhone14,3": [428, 926, 42]
 };
 
 let on = true;
@@ -61,17 +81,20 @@ function refresh() {
     green: number("green", 0),
     blue: number("blue", 0),
     opacityOn: enabled("transEnabled"),
-    alpha: number("alpha", 1)
+    alpha: Math.max(0, Math.min(1, number("alpha", 1)))
   };
 }
 
 function setIslandFrame(view) {
+  if (!view) return;
+
   const scale = settings.scaleOn ? settings.scale : 1;
 
-  if (settings.scaleOn) {
-    view.call("setTransform:", [scale, 0, 0, scale, 0, 0]);
-  } else {
-    view.call("setTransform:", [1, 0, 0, 1, 0, 0]);
+  if (settings.scaleOn || has(view, "setTransform:")) {
+    view.call(
+      "setTransform:",
+      [scale, 0, 0, scale, 0, 0]
+    );
   }
 
   if (settings.custom) {
@@ -122,8 +145,13 @@ hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
 hook("_SBSystemApertureMagiciansCurtainView", "didMoveToWindow", (self, orig) => {
   orig();
 
+  if (!on) {
+    self.setHidden_(false);
+    return;
+  }
+
   self.setHidden_(
-    !!(on && (settings.fix || settings.custom))
+    !!(settings.fix || settings.custom)
   );
 });
 
@@ -140,17 +168,15 @@ hook("_SBSystemApertureContainerViewContentView", "layoutSubviews", (self, orig)
 
   if (!on || !settings.colorOn) return;
 
-  const current = self.backgroundColor();
+  const color = cls("UIColor").call(
+    "colorWithRed:green:blue:alpha:",
+    settings.red,
+    settings.green,
+    settings.blue,
+    1
+  );
 
-  if (!current) {
-    const color = cls("UIColor").call(
-      "colorWithRed:green:blue:alpha:",
-      settings.red,
-      settings.green,
-      settings.blue,
-      1
-    );
-
+  if (color) {
     self.setBackgroundColor_(color);
   }
 });
@@ -162,18 +188,19 @@ hook("SBFTouchPassThroughView", "layoutSubviews", (self, orig) => {
 
   const children = self.subviews();
 
-  if (!children || children.count() !== 4) return;
+  if (!children || typeof children.length !== "number") return;
+  if (children.length < 3) return;
 
   if (settings.opacityOn) {
-    const target = children.call("objectAtIndex:", 2);
+    const target = children[2];
 
     if (target && target.alpha() === 1 && !target.isUserInteractionEnabled()) {
       target.setAlpha_(settings.alpha);
     }
   }
 
-  if (settings.hideOutline) {
-    const outline = children.call("objectAtIndex:", 1);
+  if (settings.hideOutline && children.length > 1) {
+    const outline = children[1];
 
     if (outline && outline.alpha() === 1 && !outline.isUserInteractionEnabled()) {
       outline.setHidden_(true);
@@ -188,27 +215,7 @@ hook("SBBannerWindow", "frame", (self, orig) => {
     return frame;
   }
 
-  const sizes = {
-    "iPhone10,3": [375, 812, 35],
-    "iPhone10,6": [375, 812, 35],
-    "iPhone11,2": [375, 812, 35],
-    "iPhone12,3": [375, 812, 35],
-    "iPhone11,6": [414, 896, 37],
-    "iPhone12,5": [414, 896, 37],
-    "iPhone11,8": [414, 896, 37],
-    "iPhone12,1": [414, 896, 37],
-    "iPhone13,2": [390, 844, 35],
-    "iPhone13,3": [390, 844, 35],
-    "iPhone13,1": [360, 780, 33],
-    "iPhone13,4": [428, 926, 38],
-    "iPhone14,5": [390, 844, 40],
-    "iPhone14,2": [390, 844, 40],
-    "iPhone14,7": [390, 844, 40],
-    "iPhone14,4": [360, 780, 38],
-    "iPhone14,3": [428, 926, 42]
-  };
-
-  const size = sizes[String(model())];
+  const size = BANNER_SIZES[String(model())];
 
   if (!size) return frame;
 
@@ -230,9 +237,27 @@ function apply() {
 
   const windows = views("SBSystemApertureWindow");
 
-  if (!windows || windows.length === 0) return;
+  if (!windows || !windows.length) return;
 
   for (const window of windows) {
+    if (has(window, "setNeedsLayout")) {
+      window.setNeedsLayout();
+    }
+  }
+}
+
+function resetIslandWindows() {
+  const windows = views("SBSystemApertureWindow");
+
+  if (!windows) return;
+
+  for (const window of windows) {
+    if (!window) continue;
+
+    if (has(window, "setTransform:")) {
+      window.call("setTransform:", [1, 0, 0, 1, 0, 0]);
+    }
+
     if (has(window, "setNeedsLayout")) {
       window.setNeedsLayout();
     }
@@ -247,12 +272,7 @@ onSwitch(value => {
   if (on) {
     apply();
   } else {
-    const windows = views("SBSystemApertureWindow");
-
-    for (const window of windows) {
-      window.call("setTransform:", [1, 0, 0, 1, 0, 0]);
-      window.setNeedsLayout();
-    }
+    resetIslandWindows();
   }
 });
 
@@ -260,5 +280,10 @@ after(1, () => {
   refresh();
   apply();
 
-  log("VisibleIsland", VERSION, "loaded; model:", String(model()));
+  log(
+    "VisibleIsland",
+    VERSION,
+    "loaded; model:",
+    String(model())
+  );
 });
