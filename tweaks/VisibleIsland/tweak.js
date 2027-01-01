@@ -1,4 +1,3 @@
-
 // VisibleIsland for JinsB
 // Experimental VisibleIsland port.
 
