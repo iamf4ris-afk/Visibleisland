@@ -1,7 +1,7 @@
 {
   "id": "com.ethxnn88.visibleisland.jinsb",
   "name": "VisibleIsland",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "ethxnn88; JinsB port by iamf4ris-afk",
   "section": "System",
   "description": "Adds VisibleIsland positioning and appearance controls for older devices. Experimental iOS 27 port.",
