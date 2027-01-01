@@ -2,7 +2,7 @@
 // VisibleIsland for JinsB
 // Experimental VisibleIsland port.
 
-const VERSION = "0.2.1";
+const VERSION = "0.2.2";
 
 const MODEL_FIX_Y = {
   "iPhone10,3": 20.5,
@@ -57,15 +57,6 @@ const number = (key, fallback) => {
 const has = (obj, selector) =>
   !!obj && obj.call("respondsToSelector:", selector);
 
-// Only modify the actual Jindo Dynamic Island window.
-function isJindoWindow(view) {
-  if (!view || !has(view, "accessibilityIdentifier")) {
-    return false;
-  }
-
-  return String(view.call("accessibilityIdentifier") || "") === "jindo";
-}
-
 const model = () =>
   (typeof device !== "undefined" && device
     ? (device.machine || device.modelIdentifier || device.model)
@@ -86,16 +77,16 @@ function refresh() {
     nx: number("xNot", 0),
     ny: number("yNot", 40),
     colorOn: enabled("colorEnabled"),
-    red: number("red", 0),
-    green: number("green", 0),
-    blue: number("blue", 0),
+    red: Math.max(0, Math.min(1, number("red", 0))),
+    green: Math.max(0, Math.min(1, number("green", 0))),
+    blue: Math.max(0, Math.min(1, number("blue", 0))),
     opacityOn: enabled("transEnabled"),
     alpha: Math.max(0, Math.min(1, number("alpha", 1)))
   };
 }
 
 function setIslandFrame(view) {
-  if (!view || !isJindoWindow(view)) return;
+  if (!view) return;
 
   const scale = settings.scaleOn ? settings.scale : 1;
 
@@ -139,7 +130,7 @@ function setIslandFrame(view) {
 hook("SBSystemApertureWindow", "layoutSubviews", (self, orig) => {
   orig();
 
-  if (!on || !isJindoWindow(self)) return;
+  if (!on) return;
 
   if (!settings.fix && !settings.custom && !settings.scaleOn) {
     return;
@@ -243,21 +234,18 @@ function apply() {
 
   const windows = views("SBSystemApertureWindow");
 
-  if (!windows || !windows.length) return;
+  if (!windows || !windows.length) {
+    log("VisibleIsland", VERSION, "No aperture windows found");
+    return;
+  }
 
-  let found = false;
+  log("VisibleIsland", VERSION, "Aperture windows:", windows.length);
 
   for (const window of windows) {
-    if (!isJindoWindow(window)) continue;
-
-    found = true;
-
     if (has(window, "setNeedsLayout")) {
       window.setNeedsLayout();
     }
   }
-
-  log("VisibleIsland", VERSION, "Jindo window found:", found);
 }
 
 function resetIslandWindows() {
@@ -266,9 +254,11 @@ function resetIslandWindows() {
   if (!windows) return;
 
   for (const window of windows) {
-    if (!isJindoWindow(window)) continue;
+    if (!window) continue;
 
-    window.call("setTransform:", [1, 0, 0, 1, 0, 0]);
+    if (has(window, "setTransform:")) {
+      window.call("setTransform:", [1, 0, 0, 1, 0, 0]);
+    }
 
     if (has(window, "setNeedsLayout")) {
       window.setNeedsLayout();
